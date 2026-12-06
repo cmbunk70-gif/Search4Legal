@@ -525,7 +525,7 @@ function cNew(){
     <label class="check"><input type="checkbox">Пригласить практикующих юристов платформы в жюри</label>`;
   if(d.step===4) body=`
     <div class="card" style="padding:22px;background:var(--bg)"><div style="display:flex;gap:8px;margin-bottom:10px"><span class="chip chip-open">Приём заявок</span><span class="chip chip-done">${d.kind}</span></div><h3 style="font-size:20px;margin-bottom:6px">${esc(d.title||'Без названия')}</h3><div class="muted" style="font-size:14px;margin-bottom:12px">${esc(d.desc||'Фабула не заполнена')}</div><div class="meta"><span>${ic('scale',15)}${d.area}</span><span>${ic('clock',15)}${d.weeks} нед.</span><span>${ic('award',15)}${d.places} мест на стажировку</span></div></div>
-    <div class="sum" style="background:var(--accent-soft);color:var(--accent)"><span>Хакатон под ключ</span><span>250 000 ₽</span></div>`;
+    <div class="sum" style="background:var(--accent-soft);color:var(--accent)"><span>Хакатон под ключ</span><span>150 000 ₽</span></div>`;
   return shell('#c-new',`
   <div class="ph"><div><div class="eyebrow">Конструктор кейсов</div><h1>Новое соревнование</h1></div></div>
   <div class="wizard">${steps.map((s,i)=>`<div class="${i+1===d.step?'on':i+1<d.step?'ok':''}"><b>${i+1<d.step?'✓':i+1}</b>${s}</div>`).join('')}</div>
