@@ -1,0 +1,677 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Search4Legal — прототип платформы</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Manrope:wght@400;500;600;700;800&display=swap">
+<style>
+:root{
+  --ink:#0E1726; --ink2:#33405A; --muted:#5A6478; --line:#E3E6EE; --bg:#F6F7FA; --card:#FFFFFF;
+  --accent:#2742E6; --accent-soft:#EDF0FF; --gold:#F5B942; --gold-soft:#FFF4DB; --green:#0F7B6C; --green-soft:#E3F5F1;
+  --red:#C2410C; --red-soft:#FDEDE4; --violet:#7A2E8E;
+  --head:'Unbounded', system-ui, sans-serif; --body:'Manrope', system-ui, sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:var(--body);color:var(--ink);background:var(--bg);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+button{font:inherit;cursor:pointer}
+input,select,textarea{font:inherit;color:inherit}
+h1,h2,h3{font-family:var(--head);letter-spacing:-.015em;margin:0}
+.wrap{max-width:1200px;margin:0 auto;padding:0 32px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:10px;border:1.5px solid transparent;font-weight:700;font-size:15px;transition:transform .08s, background .15s}
+.btn:active{transform:translateY(1px)}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-primary:hover{background:#1A2FB0}
+.btn-gold{background:var(--gold);color:var(--ink)}
+.btn-gold:hover{background:#E9A92A}
+.btn-ghost{background:#fff;border-color:var(--line);color:var(--ink)}
+.btn-ghost:hover{border-color:#C7CCDA}
+.btn-dark{background:var(--ink);color:#fff}
+.btn-sm{min-height:36px;padding:0 14px;font-size:14px;border-radius:9px}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;white-space:nowrap}
+.chip-open{background:var(--gold-soft);color:#7A5200}
+.chip-live{background:var(--accent-soft);color:var(--accent)}
+.chip-done{background:#EEF0F4;color:var(--muted)}
+.chip-green{background:var(--green-soft);color:var(--green)}
+.chip-red{background:var(--red-soft);color:var(--red)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px}
+.eyebrow{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+.muted{color:var(--muted)}
+.field{display:flex;flex-direction:column;gap:6px}
+.field label{font-size:13px;font-weight:700;color:var(--ink2)}
+.input{min-height:44px;padding:0 12px;border:1.5px solid #D5D9E3;border-radius:10px;background:#fff;font-size:15px;width:100%}
+textarea.input{padding:10px 12px;min-height:96px;resize:vertical}
+.input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.bar{height:8px;border-radius:4px;background:#E9ECF3;overflow:hidden}
+.bar>i{display:block;height:100%;border-radius:4px;background:var(--accent)}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:14px 20px;border-radius:12px;font-weight:600;box-shadow:0 12px 40px rgba(14,23,38,.3);opacity:0;pointer-events:none;transition:all .25s;z-index:100;display:flex;gap:10px;align-items:center}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.logo{display:flex;align-items:center;gap:10px;color:inherit}
+.logo b{font-family:var(--head);font-weight:700;font-size:18px;letter-spacing:-.01em}
+
+/* LANDING */
+.hero{background:var(--ink);color:#fff}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:22px 0}
+.nav .links{display:flex;align-items:center;gap:26px;font-size:15px}
+.nav .links a{color:#C9D1E3}
+.nav .links a:hover{color:#fff}
+.hero-body{display:grid;grid-template-columns:1.1fr .9fr;gap:56px;align-items:center;padding:56px 0 104px}
+.pill{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border:1px solid #33405A;border-radius:999px;font-size:14px;color:#C9D1E3}
+.pill i{width:8px;height:8px;border-radius:50%;background:var(--gold)}
+.hero h1{font-size:46px;line-height:1.08;margin:26px 0 22px}
+.hero h1 span{color:var(--gold)}
+.hero p.lead{font-size:19px;color:#C9D1E3;margin:0 0 34px;max-width:560px}
+.preview{background:#fff;color:var(--ink);border-radius:20px;padding:26px;box-shadow:0 30px 80px rgba(0,0,0,.35)}
+.crit{display:flex;justify-content:space-between;padding:11px 14px;border-radius:10px;background:#F4F5F9;font-size:14px}
+.numbers{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:18px;overflow:hidden;margin-top:-48px;position:relative}
+.numbers div{background:#fff;padding:26px}
+.numbers b{display:block;font-family:var(--head);font-size:30px;color:var(--accent)}
+.section{padding:96px 0 0}
+.section h2{font-size:38px;line-height:1.15;margin:12px 0 40px;max-width:760px}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.steps .card{padding:26px}
+.steps .num{font-family:var(--head);font-weight:700;font-size:14px;color:#8D98B0;margin-bottom:26px}
+.steps h3{font-family:var(--body);font-size:19px;margin-bottom:6px;letter-spacing:0}
+.prices{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;align-items:stretch}
+.prices .card{padding:30px;display:flex;flex-direction:column}
+.prices .big{font-family:var(--head);font-weight:700;font-size:32px;margin-top:18px}
+.cta{margin:96px 0;display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center;padding:56px;border-radius:26px;background:var(--accent);color:#fff}
+.footer{background:var(--ink);color:#C9D1E3;padding:44px 0;font-size:14px}
+
+/* APP */
+.app{display:grid;grid-template-columns:248px 1fr;min-height:100vh}
+.side{background:var(--ink);color:#C9D1E3;padding:22px 16px;display:flex;flex-direction:column;gap:6px;position:sticky;top:0;height:100vh}
+.side .logo{color:#fff;padding:4px 8px 22px}
+.side .role{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#6F7C97;padding:6px 10px}
+.side a.item{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:10px;color:#C9D1E3;font-weight:600;font-size:14px}
+.side a.item:hover{background:#18233A;color:#fff}
+.side a.item.on{background:#fff;color:var(--ink)}
+.side a.item .badge{margin-left:auto;background:var(--gold);color:var(--ink);font-size:11px;font-weight:800;padding:1px 7px;border-radius:999px}
+.side .switch{margin-top:auto;padding:14px;border-radius:12px;background:#18233A;font-size:13px}
+.side .switch b{color:#fff;display:block;margin-bottom:8px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 36px;border-bottom:1px solid var(--line);background:#fff;position:sticky;top:0;z-index:5}
+.search{display:flex;align-items:center;gap:10px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:0 12px;min-height:40px;width:340px;color:var(--muted);font-size:14px}
+.user{display:flex;align-items:center;gap:12px;font-size:14px}
+.ava{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff;background:var(--accent);flex:none;font-size:14px}
+.main{padding:30px 36px 60px}
+.ph{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin-bottom:24px}
+.ph h1{font-size:28px;line-height:1.2}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:22px}
+.kpi{padding:20px}
+.kpi b{display:block;font-family:var(--head);font-size:26px;margin-top:6px}
+.kpi small{color:var(--green);font-weight:700}
+.tabs{display:flex;gap:6px;margin-bottom:18px;flex-wrap:wrap}
+.tab{padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:#fff;font-weight:700;font-size:14px;color:var(--ink2)}
+.tab.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.comp{padding:22px;display:flex;flex-direction:column;gap:12px;transition:box-shadow .15s, transform .15s;cursor:pointer}
+.comp:hover{box-shadow:0 14px 36px rgba(14,23,38,.08);transform:translateY(-2px)}
+.comp h3{font-family:var(--body);font-size:18px;line-height:1.3;letter-spacing:0}
+.org{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:700;color:var(--ink2)}
+.orgmark{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:12px;flex:none}
+.meta{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--muted)}
+.meta span{display:inline-flex;align-items:center;gap:6px}
+.table{width:100%;border-collapse:collapse;font-size:14px}
+.table th{text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:800;padding:12px 14px;border-bottom:1px solid var(--line)}
+.table td{padding:13px 14px;border-bottom:1px solid var(--line);vertical-align:middle}
+.table tr:last-child td{border-bottom:none}
+.table tr.sel td{background:var(--accent-soft)}
+.timeline{display:flex;gap:0;margin:6px 0 2px}
+.timeline .st{flex:1;position:relative;padding-top:22px;font-size:13px}
+.timeline .st:before{content:"";position:absolute;top:6px;left:0;right:0;height:3px;background:#E3E6EE}
+.timeline .st.done:before,.timeline .st.now:before{background:var(--accent)}
+.timeline .st i{position:absolute;top:0;left:0;width:15px;height:15px;border-radius:50%;background:#fff;border:3px solid #C7CCDA}
+.timeline .st.done i{background:var(--accent);border-color:var(--accent)}
+.timeline .st.now i{border-color:var(--accent);background:#fff;box-shadow:0 0 0 4px var(--accent-soft)}
+.drop{display:block;border:2px dashed #C7CCDA;border-radius:14px;padding:26px;text-align:center;color:var(--muted);background:#FBFBFD;cursor:pointer}
+.drop:hover{border-color:var(--accent);background:var(--accent-soft)}
+.member{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.member:last-child{border-bottom:none}
+.range{width:100%;accent-color:var(--accent)}
+.sum{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-radius:10px;font-weight:700}
+.wizard{display:flex;gap:10px;margin-bottom:22px}
+.wizard div{flex:1;padding:12px 14px;border-radius:12px;background:#fff;border:1px solid var(--line);font-size:13px;font-weight:700;color:var(--muted);display:flex;gap:10px;align-items:center}
+.wizard div b{width:24px;height:24px;border-radius:50%;background:#EEF0F4;display:inline-flex;align-items:center;justify-content:center;font-size:12px;color:var(--ink2)}
+.wizard div.on{border-color:var(--accent);color:var(--ink)}
+.wizard div.on b{background:var(--accent);color:#fff}
+.wizard div.ok b{background:var(--green);color:#fff}
+.score{display:flex;gap:6px}
+.score button{width:36px;height:36px;border-radius:9px;border:1.5px solid var(--line);background:#fff;font-weight:800;font-size:14px;color:var(--ink2)}
+.score button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.skill{display:grid;grid-template-columns:170px 1fr 40px;gap:12px;align-items:center;font-size:14px;padding:6px 0}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:3px 9px;border-radius:7px;background:#EEF0F4;color:var(--ink2);margin:0 6px 6px 0}
+.cand{display:grid;grid-template-columns:44px 1.2fr 1fr 100px 170px;gap:16px;align-items:center;padding:16px 20px;border-bottom:1px solid var(--line)}
+.cand:last-child{border-bottom:none}
+.filters{padding:20px;display:flex;flex-direction:column;gap:18px;align-self:start}
+.check{display:flex;gap:10px;align-items:center;font-size:14px;cursor:pointer}
+.check input{width:18px;height:18px;accent-color:var(--accent)}
+.empty{padding:40px;text-align:center;color:var(--muted)}
+.modal-bg{position:fixed;inset:0;background:rgba(14,23,38,.5);display:flex;align-items:center;justify-content:center;z-index:50}
+.modal{background:#fff;border-radius:18px;padding:28px;width:460px;max-width:92vw;display:flex;flex-direction:column;gap:16px}
+.login{min-height:100vh;display:grid;grid-template-columns:1fr 1fr}
+.login .l{background:var(--ink);color:#fff;padding:48px;display:flex;flex-direction:column;justify-content:space-between}
+.login .r{display:flex;align-items:center;justify-content:center;padding:48px}
+.rolecard{padding:22px;border-radius:16px;border:2px solid var(--line);background:#fff;cursor:pointer;display:flex;gap:16px;align-items:flex-start;text-align:left;width:100%}
+.rolecard:hover{border-color:#C7CCDA}
+.rolecard.on{border-color:var(--accent);background:var(--accent-soft)}
+.icn{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex:none;background:var(--accent-soft);color:var(--accent)}
+.demo-note{position:fixed;right:16px;bottom:16px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:12px;color:var(--muted);box-shadow:0 8px 24px rgba(14,23,38,.08);z-index:40}
+@media (max-width:980px){
+  .hero-body,.cta,.login{grid-template-columns:1fr}
+  .numbers,.steps,.kpis{grid-template-columns:1fr 1fr}
+  .prices,.grid3,.grid2{grid-template-columns:1fr}
+  .app{grid-template-columns:1fr}
+  .side{position:static;height:auto}
+  .nav .links a:not(.btn){display:none}
+  .search{display:none}
+  .cand{grid-template-columns:44px 1fr;}
+}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<div class="toast" id="toast"></div>
+<div class="demo-note" id="demoNote">Прототип · демо-данные</div>
+
+<script>
+/* ---------- icons ---------- */
+const I = {
+  search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+  file:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8"/><path d="M16 17H8"/>',
+  users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+  scale:'<path d="M12 3v18"/><path d="M5 7h14"/><path d="M5 7l-3 7a3 3 0 0 0 6 0z"/><path d="M19 7l-3 7a3 3 0 0 0 6 0z"/><path d="M8 21h8"/>',
+  award:'<circle cx="12" cy="8" r="6"/><path d="M15.5 13.5 17 22l-5-3-5 3 1.5-8.5"/>',
+  grid:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+  plus:'<path d="M12 5v14"/><path d="M5 12h14"/>',
+  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  upload:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/>',
+  check:'<path d="M20 6 9 17l-5-5"/>',
+  shield:'<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
+  brief:'<rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>',
+  star:'<path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/>',
+  bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
+  arrow:'<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
+  back:'<path d="M19 12H5"/><path d="m12 19-7-7 7-7"/>',
+  chart:'<path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/>',
+  logout:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/>',
+  mail:'<rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/>',
+  cal:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>'
+};
+const ic=(n,s=20,c='currentColor',w=1.9)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[n]}</svg>`;
+const logoSvg=(s=32)=>`<svg width="${s}" height="${s}" viewBox="0 0 34 34" fill="none" aria-hidden="true"><circle cx="14" cy="14" r="10" stroke="#F5B942" stroke-width="2.5"/><path d="M21.5 21.5 30 30" stroke="#F5B942" stroke-width="3" stroke-linecap="round"/><text x="14" y="19" text-anchor="middle" font-family="Unbounded, sans-serif" font-size="13" font-weight="700" fill="currentColor">§</text></svg>`;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt=n=>n.toLocaleString('ru-RU');
+
+/* ---------- demo data (fictional companies) ---------- */
+const S = {
+  role:null,
+  comps:[
+    {id:'ma', title:'Правовое сопровождение сделки M&A', org:'ЛексГрупп', orgc:'#2742E6', kind:'Кейс-чемпионат', area:'Корпоративное право', status:'open', weeks:3, teams:18, deadline:'1 декабря', prize:'Стажировка для 4 финалистов',
+     desc:'Клиент покупает 75% долей производственной компании. Нужно провести правовой due diligence, выявить риски и предложить структуру сделки с защитными механизмами для покупателя.',
+     materials:['Фабула кейса.pdf','Устав и выписка ЕГРЮЛ.pdf','Реестр договоров.xlsx','Шаблон меморандума.docx'],
+     criteria:[['Правовой анализ',40],['Аргументация и источники',30],['Практичность решения',30]]},
+    {id:'cfa', title:'Выпуск ЦФА: комплаенс и документация', org:'Северный банк', orgc:'#0F7B6C', kind:'Хакатон', area:'Финансовое право', status:'live', weeks:2, teams:12, deadline:'24 ноября', prize:'Стажировка в юрдепартаменте',
+     desc:'Банк планирует выпуск цифровых финансовых активов на платформе оператора информационной системы. Подготовьте решение о выпуске и чек-лист соответствия 259-ФЗ.',
+     materials:['Фабула кейса.pdf','Требования оператора ИС.pdf'],
+     criteria:[['Соответствие закону',45],['Качество документов',35],['Презентация',20]]},
+    {id:'moot', title:'Мут-корт: злоупотребление доминирующим положением', org:'Право и Технологии', orgc:'#7A2E8E', kind:'Мут-корт', area:'Конкурентное право', status:'open', weeks:4, teams:9, deadline:'8 декабря', prize:'Оплачиваемая стажировка',
+     desc:'Маркетплейс навязывает продавцам невыгодные условия хранения. Команды готовят позиции заявителя и ответчика в ФАС России и выступают в устных раундах.',
+     materials:['Материалы дела.pdf','Регламент мут-корта.pdf'],
+     criteria:[['Правовая позиция',40],['Устное выступление',30],['Работа с практикой',30]]},
+    {id:'pd', title:'152-ФЗ в финтехе: аудит обработки данных', org:'ФинТех Лаб', orgc:'#B4441E', kind:'Кейс-чемпионат', area:'Защита данных', status:'done', weeks:3, teams:21, deadline:'завершён', prize:'3 стажировки выданы',
+     desc:'Проверить процессы обработки персональных данных в мобильном приложении и подготовить план приведения в соответствие.',
+     materials:['Фабула кейса.pdf'],
+     criteria:[['Правовой анализ',50],['План действий',50]]}
+  ],
+  my:{comp:'cfa', team:'Lex Machina', members:[['Анна Смирнова','капитан'],['Илья Орлов','участник'],['Мария Ким','участник']], uploaded:false, file:null},
+  registered:{cfa:true},
+  solutions:[
+    {team:'Lex Machina', uni:'Финансовый университет', scores:[0,0,0], file:'Решение_LexMachina.pdf'},
+    {team:'Due Diligence', uni:'МГЮА им. Кутафина', scores:[5,4,5], file:'DD_team_final.pdf'},
+    {team:'Статус-кво', uni:'НИУ ВШЭ', scores:[4,4,3], file:'Status_quo.pdf'},
+    {team:'Ratio Legis', uni:'МГИМО', scores:[4,5,4], file:'RatioLegis_case.pdf'},
+    {team:'Правовой вектор', uni:'СПбГУ', scores:[3,3,4], file:'Vector.pdf'},
+    {team:'Форс-мажор', uni:'РУДН', scores:[3,4,3], file:'ForceMajeure.pdf'}
+  ],
+  reviewIdx:0,
+  candidates:[
+    {n:'Анна Смирнова', uni:'Финуниверситет, 4 курс', score:91, skills:['Корпоративное','Финансовое право','Договоры'], comps:3, wins:1},
+    {n:'Дмитрий Волков', uni:'МГЮА, 4 курс', score:88, skills:['Корпоративное','M&A','Due diligence'], comps:4, wins:2},
+    {n:'Елизавета Петрова', uni:'НИУ ВШЭ, магистратура', score:86, skills:['Конкурентное право','Судебная практика'], comps:2, wins:1},
+    {n:'Тимур Алиев', uni:'МГИМО, 4 курс', score:84, skills:['Финансовое право','ЦФА','Комплаенс'], comps:3, wins:0},
+    {n:'Ксения Морозова', uni:'СПбГУ, 3 курс', score:81, skills:['Защита данных','IT-право'], comps:2, wins:1},
+    {n:'Артём Белов', uni:'РУДН, 4 курс', score:78, skills:['Договоры','Корпоративное'], comps:1, wins:0},
+    {n:'Полина Зайцева', uni:'Финуниверситет, 3 курс', score:76, skills:['Конкурентное право','Договоры'], comps:2, wins:0}
+  ],
+  shortlist:new Set(['Дмитрий Волков']),
+  invited:new Set(),
+  filter:{skill:'all', min:75, wins:false},
+  catTab:'all',
+  draft:{step:1, title:'', area:'Корпоративное право', kind:'Хакатон', weeks:3, places:3, desc:'', criteria:[['Правовой анализ',40],['Аргументация',30],['Практичность',30]]},
+  companyComps:['ma']
+};
+
+/* ---------- utils ---------- */
+const $=s=>document.querySelector(s);
+let toastT;
+function toast(msg){const t=$('#toast');t.innerHTML=ic('check',18,'#F5B942',2.4)+esc(msg);t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2600);}
+function go(h){location.hash=h}
+const statusChip=s=>s==='open'?'<span class="chip chip-open">Приём заявок</span>':s==='live'?'<span class="chip chip-live">Идёт</span>':'<span class="chip chip-done">Завершён</span>';
+const comp=id=>S.comps.find(c=>c.id===id);
+const total=(sc,cr)=>Math.round(sc.reduce((a,v,i)=>a+v*(cr[i]?cr[i][1]:0),0)/5);
+
+/* ---------- LANDING ---------- */
+function landing(){
+  return `
+  <div class="hero"><div class="wrap">
+    <div class="nav">
+      <a class="logo" href="#top" style="color:#fff">${logoSvg(34)}<b>Search4Legal</b></a>
+      <div class="links">
+        <a href="#how" data-scroll>Как это работает</a><a href="#pricing" data-scroll>Тарифы</a>
+        <a href="#login">Войти</a>
+        <a class="btn btn-gold" href="#login-company">Провести хакатон</a>
+      </div>
+    </div>
+    <div class="hero-body">
+      <div>
+        <span class="pill"><i></i>Юридические хакатоны, мут-корты и кейс-чемпионаты</span>
+        <h1>Стажёров-юристов отбирают по делу, <span>а не по резюме</span></h1>
+        <p class="lead">Студенты решают реальные кейсы юрфирм и юрдепартаментов. Компании видят, как кандидат работает с задачей, и забирают лучших на стажировку.</p>
+        <div style="display:flex;gap:12px;flex-wrap:wrap">
+          <a class="btn btn-primary" style="min-height:54px;padding:0 26px;font-size:16px" href="#login-company">Я компания — провести хакатон ${ic('arrow',18)}</a>
+          <a class="btn" style="min-height:54px;padding:0 26px;font-size:16px;border-color:#4A5874;color:#fff" href="#login-student">Я студент — участвовать</a>
+        </div>
+        <p style="margin:24px 0 0;font-size:14px;color:#8D98B0">Для студентов участие бесплатно</p>
+      </div>
+      <div class="preview">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px"><span class="org"><span class="orgmark" style="background:#2742E6">ЛГ</span>Кейс от ЛексГрупп</span><span class="chip chip-open">Приём заявок</span></div>
+        <div style="font-family:var(--head);font-weight:700;font-size:20px;line-height:1.25;margin-bottom:6px">Правовое сопровождение сделки M&amp;A</div>
+        <div class="muted" style="font-size:14px;margin-bottom:20px">Онлайн · команды по 3–4 человека · 3 недели</div>
+        <div style="display:flex;gap:6px;margin-bottom:22px"><div style="flex:1;height:6px;border-radius:3px;background:var(--accent)"></div><div style="flex:1;height:6px;border-radius:3px;background:#E3E6EE"></div><div style="flex:1;height:6px;border-radius:3px;background:#E3E6EE"></div><div style="flex:1;height:6px;border-radius:3px;background:#E3E6EE"></div></div>
+        <div class="eyebrow" style="color:var(--muted);margin-bottom:10px">Критерии оценки</div>
+        <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:20px">
+          <div class="crit"><span>Правовой анализ</span><b>40%</b></div><div class="crit"><span>Аргументация и источники</span><b>30%</b></div><div class="crit"><span>Практичность решения</span><b>30%</b></div>
+        </div>
+        <a class="btn btn-dark" style="width:100%" href="#login-student">Собрать команду</a>
+      </div>
+    </div>
+  </div></div>
+  <div class="wrap">
+    <div class="numbers">
+      <div><b>500+ тыс.</b><span class="muted">студентов учатся по направлению «Юриспруденция»</span></div>
+      <div><b>≈110 тыс.</b><span class="muted">выпускников-юристов каждый год ищут первую работу</span></div>
+      <div><b>≈100 тыс. ₽</b><span class="muted">стоит компании обычный подбор молодого юриста</span></div>
+      <div><b>26</b><span class="muted">проблемных интервью со студентами и работодателями</span></div>
+    </div>
+    <div class="section" id="how">
+      <div class="eyebrow">Как это работает</div>
+      <h2>От реального кейса до стажировки — за 2–4 недели</h2>
+      <div class="steps">
+        ${[['01','file','Кейс','Работодатель вместе с нами готовит задачу из своей практики'],['02','users','Соревнование','Команды студентов решают кейс онлайн за 2–4 недели'],['03','scale','Оценка','Эксперты компании оценивают решения по прозрачным критериям'],['04','award','Стажировка','Победители идут на стажировку, компания получает профили всех участников']].map((s,i)=>`
+        <div class="card" style="${i===3?'background:var(--accent);color:#fff;border-color:var(--accent)':''}"><div class="num" style="display:flex;justify-content:space-between;${i===3?'color:#DCE2FF':''}"><span>${s[0]}</span>${ic(s[1],26,i===3?'#fff':'#0E1726',1.8)}</div><h3>${s[2]}</h3><div style="font-size:15px;${i===3?'color:#EEF1FF':'color:var(--muted)'}">${s[3]}</div></div>`).join('')}
+      </div>
+    </div>
+    <div class="section" id="pricing">
+      <div class="eyebrow">Тарифы для компаний</div>
+      <h2>Платят работодатели. Студенты участвуют бесплатно.</h2>
+      <div class="prices">
+        <div class="card"><b style="font-size:18px">Подписка на базу профилей</b><span class="muted">Поиск кандидатов по результатам кейсов</span><div class="big">20 тыс. ₽<span style="font:600 15px var(--body);color:var(--muted)"> / мес</span></div><div style="flex:1"></div><a class="btn btn-ghost" style="margin-top:24px" href="#login-company">Оформить подписку</a></div>
+        <div class="card" style="background:var(--ink);color:#fff;border-color:var(--ink)"><span class="chip" style="background:var(--gold);color:var(--ink);align-self:flex-start;margin-bottom:12px">Основной продукт</span><b style="font-size:18px">Хакатон под ключ</b><span style="color:#C9D1E3">Кейс, проведение, жюри и 3–5 проверенных стажёров</span><div class="big">250 тыс. ₽</div><span style="color:#C9D1E3;font-size:14px">≈50–85 тыс. ₽ за кандидата вместо ≈100 тыс. ₽</span><div style="flex:1"></div><a class="btn btn-gold" style="margin-top:24px" href="#login-company">Провести хакатон</a></div>
+        <div class="card"><b style="font-size:18px">Спонсорский пакет</b><span class="muted">Бренд компании на соревнованиях платформы</span><div class="big">150–200 <span style="font-size:20px">тыс. ₽</span></div><div style="flex:1"></div><a class="btn btn-ghost" style="margin-top:24px" data-pilot href="#">Стать спонсором</a></div>
+      </div>
+    </div>
+    <div class="cta" id="pilot">
+      <div><div class="eyebrow" style="color:var(--gold)">Пилот · набираем партнёров</div><h2 style="font-size:34px;line-height:1.15;margin:12px 0 16px">Проведём первый хакатон на вашем кейсе</h2><p style="margin:0;color:#EEF1FF;font-size:17px">Ищем 1–2 работодателей для пилота: ваша задача, 50+ участников и 3–5 стажёров, отобранных по результату.</p></div>
+      <form class="card" id="pilotForm" style="padding:26px;color:var(--ink);display:flex;flex-direction:column;gap:14px">
+        <div class="field"><label for="pf1">Имя</label><input class="input" id="pf1" required placeholder="Как к вам обращаться"></div>
+        <div class="field"><label for="pf2">Компания</label><input class="input" id="pf2" required placeholder="Юрфирма или юрдепартамент"></div>
+        <div class="field"><label for="pf3">Email или Telegram</label><input class="input" id="pf3" required placeholder="name@company.ru"></div>
+        <button class="btn btn-dark" style="min-height:50px">Оставить заявку</button>
+        <span class="muted" style="font-size:12px">Нажимая кнопку, вы соглашаетесь на обработку персональных данных по 152-ФЗ</span>
+      </form>
+    </div>
+  </div>
+  <div class="footer"><div class="wrap" style="display:flex;justify-content:space-between;gap:30px;flex-wrap:wrap">
+    <div><a class="logo" href="#top" style="color:#fff">${logoSvg(28)}<b>Search4Legal</b></a><p style="max-width:360px">Платформа юридических хакатонов и кейс-чемпионатов. Проект акселератора Финансового университета при Правительстве РФ.</p></div>
+    <div style="display:flex;flex-direction:column;gap:8px"><b style="color:#fff">Контакты</b><span>Лидер проекта — Георгий Ратников</span><a style="color:#C9D1E3" href="https://pt.2035.university/project/search4legal" target="_blank" rel="noopener">pt.2035.university/project/search4legal</a></div>
+  </div></div>`;
+}
+
+/* ---------- LOGIN ---------- */
+function login(q){
+  const r=q.role||S.pendingRole||'student'; S.pendingRole=r;
+  return `<div class="login">
+  <div class="l">
+    <a class="logo" href="#top" style="color:#fff">${logoSvg(34)}<b>Search4Legal</b></a>
+    <div><h1 style="font-size:40px;line-height:1.12;margin-bottom:18px">Один кейс — и работодатель видит, <span style="color:var(--gold)">как вы думаете</span></h1><p style="color:#C9D1E3;font-size:17px;max-width:460px">Вход по email или через Leader-ID. Данные хранятся на серверах в РФ, доступ к профилю — только по вашему согласию.</p></div>
+    <div style="display:flex;gap:10px;align-items:center;color:#8D98B0;font-size:13px">${ic('shield',18,'#F5B942')}Согласия по 152-ФЗ · доступ по ролям · хранение в РФ</div>
+  </div>
+  <div class="r"><div style="width:420px;max-width:100%;display:flex;flex-direction:column;gap:14px">
+    <h2 style="font-size:26px">Войти в платформу</h2>
+    <span class="muted" style="margin-top:-6px">Выберите, кто вы</span>
+    <button class="rolecard ${r==='student'?'on':''}" data-role="student"><span class="icn">${ic('users',22)}</span><span><b style="display:block;font-size:16px">Студент</b><span class="muted" style="font-size:14px">Участвую в кейсах, собираю портфолио</span></span></button>
+    <button class="rolecard ${r==='company'?'on':''}" data-role="company"><span class="icn" style="background:var(--gold-soft);color:#7A5200">${ic('brief',22)}</span><span><b style="display:block;font-size:16px">Компания</b><span class="muted" style="font-size:14px">Провожу хакатоны и ищу стажёров</span></span></button>
+    <div class="field" style="margin-top:6px"><label for="em">Email</label><input class="input" id="em" value="${r==='student'?'anna.smirnova@edu.fa.ru':'hr@lexgroup.ru'}"></div>
+    <div class="field"><label for="pw">Пароль</label><input class="input" id="pw" type="password" value="demo-pass"></div>
+    <button class="btn btn-primary" id="doLogin" style="min-height:50px">Войти</button>
+    <button class="btn btn-ghost" id="doLeader">Войти через Leader-ID</button>
+  </div></div></div>`;
+}
+
+/* ---------- APP SHELL ---------- */
+function shell(active, content){
+  const st=S.role==='student';
+  const nav = st ? [
+    ['#s-catalog','grid','Соревнования'],['#s-team','users','Моя команда', S.my.uploaded?'':'1'],['#s-profile','star','Профиль компетенций']
+  ] : [
+    ['#c-dashboard','chart','Обзор'],['#c-new','plus','Новый кейс'],['#c-review','scale','Оценка решений', String(S.solutions.filter(s=>s.scores.every(v=>v===0)).length||'')],['#c-talent','search','Подбор кандидатов']
+  ];
+  const who = st ? ['АС','Анна Смирнова','Финансовый университет','#2742E6'] : ['ЛГ','ЛексГрупп','HR · Ольга Медведева','#0F7B6C'];
+  return `<div class="app">
+  <aside class="side">
+    <a class="logo" href="#top">${logoSvg(30)}<b>Search4Legal</b></a>
+    <div class="role">${st?'Кабинет студента':'Кабинет компании'}</div>
+    ${nav.map(n=>`<a class="item ${active===n[0]?'on':''}" href="${n[0]}">${ic(n[1],18)}${n[2]}${n[3]?`<span class="badge">${n[3]}</span>`:''}</a>`).join('')}
+    <div class="switch"><b>Демо-режим</b><span>Посмотреть платформу глазами ${st?'работодателя':'студента'}</span><button class="btn btn-gold btn-sm" style="width:100%;margin-top:10px" id="swRole">${st?'Кабинет компании':'Кабинет студента'}</button></div>
+    <a class="item" href="#top" id="logout">${ic('logout',18)}Выйти</a>
+  </aside>
+  <div>
+    <div class="top">
+      <div class="search">${ic('search',18)}<span>${st?'Поиск кейсов, компаний, областей права':'Поиск кандидатов и решений'}</span></div>
+      <div class="user"><button class="btn btn-ghost btn-sm" aria-label="Уведомления" id="bell">${ic('bell',18)}</button><span class="ava" style="background:${who[3]}">${who[0]}</span><span><b style="display:block">${who[1]}</b><span class="muted" style="font-size:13px">${who[2]}</span></span></div>
+    </div>
+    <div class="main">${content}</div>
+  </div></div>`;
+}
+
+/* ---------- STUDENT ---------- */
+function sCatalog(){
+  const tabs=[['all','Все'],['open','Приём заявок'],['live','Идут'],['done','Завершённые']];
+  const list=S.comps.filter(c=>S.catTab==='all'||c.status===S.catTab);
+  return shell('#s-catalog',`
+  <div class="ph"><div><div class="eyebrow">Соревнования</div><h1>Кейсы от работодателей</h1></div><span class="muted">${S.comps.filter(c=>c.status!=='done').length} активных · ${S.comps.reduce((a,c)=>a+c.teams,0)} команд</span></div>
+  <div class="tabs">${tabs.map(t=>`<button class="tab ${S.catTab===t[0]?'on':''}" data-tab="${t[0]}">${t[1]}</button>`).join('')}</div>
+  <div class="grid2">${list.map(c=>`
+    <div class="card comp" data-open="${c.id}" tabindex="0">
+      <div style="display:flex;justify-content:space-between;align-items:center"><span class="org"><span class="orgmark" style="background:${c.orgc}">${c.org.split(' ').map(w=>w[0]).join('').slice(0,2)}</span>${esc(c.org)}</span>${statusChip(c.status)}</div>
+      <h3>${esc(c.title)}</h3>
+      <div class="muted" style="font-size:14px">${esc(c.desc.slice(0,118))}…</div>
+      <div class="meta"><span>${ic('scale',15)}${c.area}</span><span>${ic('clock',15)}${c.weeks} нед.</span><span>${ic('users',15)}${c.teams} команд</span></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;padding-top:12px;border-top:1px solid var(--line)"><span style="font-size:13px;font-weight:700;display:flex;gap:8px;align-items:center">${ic('award',16,'#B07A10')}${c.prize}</span>${S.registered[c.id]?'<span class="chip chip-green">Вы участвуете</span>':`<span style="font-size:13px;color:var(--muted)">до ${c.deadline}</span>`}</div>
+    </div>`).join('')}</div>`);
+}
+function sCase(id){
+  const c=comp(id); if(!c) return sCatalog();
+  const reg=S.registered[c.id];
+  return shell('#s-catalog',`
+  <a href="#s-catalog" class="muted" style="display:inline-flex;gap:8px;align-items:center;font-weight:700;margin-bottom:16px">${ic('back',16)}Все соревнования</a>
+  <div style="display:grid;grid-template-columns:1fr 340px;gap:20px;align-items:start">
+    <div style="display:flex;flex-direction:column;gap:18px">
+      <div class="card" style="padding:28px">
+        <div style="display:flex;gap:10px;align-items:center;margin-bottom:14px"><span class="org"><span class="orgmark" style="background:${c.orgc}">${c.org.split(' ').map(w=>w[0]).join('').slice(0,2)}</span>${esc(c.org)}</span>${statusChip(c.status)}<span class="chip chip-done">${c.kind}</span></div>
+        <h1 style="font-size:28px;line-height:1.2;margin-bottom:12px">${esc(c.title)}</h1>
+        <p style="font-size:16px;color:var(--ink2);margin:0 0 20px">${esc(c.desc)}</p>
+        <div class="timeline">
+          ${[['Регистрация','до '+c.deadline],['Решение',c.weeks+' нед.'],['Оценка жюри','5 дней'],['Финал и офферы','онлайн']].map((t,i)=>`<div class="st ${c.status==='live'?(i<1?'done':i===1?'now':''):c.status==='done'?'done':(i===0?'now':'')}"><i></i><b style="display:block">${t[0]}</b><span class="muted">${t[1]}</span></div>`).join('')}
+        </div>
+      </div>
+      <div class="grid2">
+        <div class="card" style="padding:22px"><b style="display:block;margin-bottom:12px">Материалы дела</b>${c.materials.map(m=>`<div style="display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px">${ic('file',18,'#2742E6')}<span style="flex:1">${m}</span><span class="muted" style="font-size:12px">${reg?'доступно':'после регистрации'}</span></div>`).join('')}</div>
+        <div class="card" style="padding:22px"><b style="display:block;margin-bottom:12px">Критерии оценки</b>${c.criteria.map(k=>`<div style="margin-bottom:12px"><div style="display:flex;justify-content:space-between;font-size:14px;margin-bottom:6px"><span>${k[0]}</span><b>${k[1]}%</b></div><div class="bar"><i style="width:${k[1]}%"></i></div></div>`).join('')}</div>
+      </div>
+    </div>
+    <div class="card" style="padding:24px;position:sticky;top:96px;display:flex;flex-direction:column;gap:14px">
+      <div class="eyebrow" style="color:#7A5200">Приз</div>
+      <div style="display:flex;gap:12px;align-items:center"><span class="icn" style="background:var(--gold-soft);color:#7A5200">${ic('award',22)}</span><b style="font-size:16px;line-height:1.3">${c.prize}</b></div>
+      <div class="meta" style="flex-direction:column;gap:8px"><span>${ic('users',15)}Команды по 3–4 человека · уже ${c.teams}</span><span>${ic('cal',15)}Регистрация до ${c.deadline}</span><span>${ic('shield',15)}Решения видит только жюри компании</span></div>
+      ${c.status==='done'?'<button class="btn btn-ghost" disabled>Соревнование завершено</button>':reg?`<span class="chip chip-green" style="justify-content:center;padding:10px">${ic('check',16,'currentColor',2.4)}Команда зарегистрирована</span><a class="btn btn-primary" href="#s-team">Перейти к решению</a>`:`<button class="btn btn-primary" style="min-height:50px" data-register="${c.id}">Зарегистрировать команду</button>`}
+    </div>
+  </div>`);
+}
+function sTeam(){
+  const c=comp(S.my.comp);
+  return shell('#s-team',`
+  <div class="ph"><div><div class="eyebrow">Моя команда</div><h1>${esc(S.my.team)} · ${esc(c.title)}</h1></div><span class="chip chip-red">${ic('clock',14)}До дедлайна 6 дней 14 часов</span></div>
+  <div style="display:grid;grid-template-columns:1fr 360px;gap:20px;align-items:start">
+    <div style="display:flex;flex-direction:column;gap:18px">
+      <div class="card" style="padding:26px">
+        <b style="display:block;font-size:17px;margin-bottom:4px">Загрузка решения</b><span class="muted" style="font-size:14px">PDF или DOCX до 20 МБ. Можно перезагружать до дедлайна.</span>
+        <div style="margin-top:18px">${S.my.uploaded?`
+          <div style="display:flex;gap:14px;align-items:center;padding:18px;border-radius:14px;background:var(--green-soft)">${ic('file',26,'#0F7B6C')}<div style="flex:1"><b>${esc(S.my.file)}</b><div class="muted" style="font-size:13px">Загружено сегодня · жюри увидит после дедлайна</div></div><button class="btn btn-ghost btn-sm" id="reup">Заменить</button></div>`:`
+          <label class="drop" for="fileIn">${ic('upload',30,'#2742E6')}<div style="font-weight:700;color:var(--ink);margin-top:8px">Перетащите файл или нажмите, чтобы выбрать</div><div style="font-size:13px">Решение_${S.my.team.replace(' ','')}.pdf</div></label><input type="file" id="fileIn" hidden accept=".pdf,.doc,.docx">`}</div>
+      </div>
+      <div class="card" style="padding:26px">
+        <b style="display:block;font-size:17px;margin-bottom:14px">Чек-лист команды</b>
+        ${[['Изучить фабулу и материалы дела',true],['Распределить роли в команде',true],['Промежуточный созвон с экспертом банка',true],['Подготовить решение о выпуске ЦФА',S.my.uploaded],['Загрузить итоговый файл',S.my.uploaded]].map(t=>`<label class="check" style="padding:8px 0"><input type="checkbox" ${t[1]?'checked':''}>${t[0]}</label>`).join('')}
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:18px">
+      <div class="card" style="padding:22px">
+        <b style="display:block;margin-bottom:6px">Участники · ${S.my.members.length} из 4</b>
+        ${S.my.members.map((m,i)=>`<div class="member"><span class="ava" style="width:34px;height:34px;font-size:12px;background:${['#2742E6','#0F7B6C','#7A2E8E','#B4441E'][i]}">${m[0].split(' ').map(w=>w[0]).join('')}</span><div style="flex:1"><b style="font-size:14px">${m[0]}</b><div class="muted" style="font-size:12px">${m[1]}</div></div></div>`).join('')}
+        ${S.my.members.length<4?'<button class="btn btn-ghost btn-sm" style="width:100%;margin-top:12px" id="invite">'+ic('plus',16)+'Пригласить по ссылке</button>':''}
+      </div>
+      <div class="card" style="padding:22px;background:var(--ink);color:#fff;border-color:var(--ink)"><div class="eyebrow" style="color:var(--gold)">Эксперт кейса</div><b style="display:block;margin:8px 0 4px;font-size:16px">Вебинар с юристом банка</b><span style="color:#C9D1E3;font-size:14px">Четверг, 19:00 · вопросы по фабуле</span><button class="btn btn-gold btn-sm" style="width:100%;margin-top:14px" id="remind">Напомнить в Telegram</button></div>
+    </div>
+  </div>`);
+}
+function sProfile(){
+  const sk=[['Правовой анализ',88],['Аргументация',82],['Корпоративное право',85],['Финансовое право',90],['Договорная работа',74],['Командная работа',93]];
+  return shell('#s-profile',`
+  <div class="ph"><div><div class="eyebrow">Профиль компетенций</div><h1>Цифровое портфолио</h1></div><button class="btn btn-ghost" id="share">${ic('shield',18)}Доступ работодателям: открыт</button></div>
+  <div style="display:grid;grid-template-columns:340px 1fr;gap:20px;align-items:start">
+    <div class="card" style="padding:26px;text-align:center">
+      <span class="ava" style="width:84px;height:84px;font-size:28px;margin:0 auto 14px">АС</span>
+      <h2 style="font-size:20px">Анна Смирнова</h2><div class="muted" style="font-size:14px;margin:4px 0 18px">Финансовый университет · 4 курс · Юриспруденция</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">${[['3','кейса'],['1','победа'],['91','рейтинг']].map(x=>`<div style="padding:12px 6px;border-radius:12px;background:var(--bg)"><b style="font-family:var(--head);font-size:20px;display:block">${x[0]}</b><span class="muted" style="font-size:12px">${x[1]}</span></div>`).join('')}</div>
+      <div style="text-align:left;margin-top:18px">${['Финансовое право','ЦФА','Корпоративное','Договоры','152-ФЗ'].map(t=>`<span class="tag">${t}</span>`).join('')}</div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:18px">
+      <div class="card" style="padding:26px"><b style="display:block;font-size:17px;margin-bottom:12px">Навыки по оценкам жюри</b>${sk.map(s=>`<div class="skill"><span>${s[0]}</span><div class="bar"><i style="width:${s[1]}%;background:${s[1]>=85?'var(--accent)':'#7C8CF0'}"></i></div><b style="text-align:right">${s[1]}</b></div>`).join('')}</div>
+      <div class="card" style="padding:8px 0"><table class="table"><thead><tr><th>Соревнование</th><th>Компания</th><th>Место</th><th>Отзыв жюри</th></tr></thead><tbody>
+        <tr><td><b>152-ФЗ в финтехе</b></td><td>ФинТех Лаб</td><td><span class="chip chip-gold" style="background:var(--gold-soft);color:#7A5200">1 место</span></td><td class="muted">Сильный план действий, точные ссылки на практику РКН</td></tr>
+        <tr><td><b>Договорные споры в ритейле</b></td><td>ЛексГрупп</td><td>4 место</td><td class="muted">Хорошая структура, не хватило расчёта рисков</td></tr>
+        <tr><td><b>Выпуск ЦФА</b></td><td>Северный банк</td><td><span class="chip chip-live">идёт</span></td><td class="muted">—</td></tr>
+      </tbody></table></div>
+    </div>
+  </div>`);
+}
+
+/* ---------- COMPANY ---------- */
+function cDash(){
+  const mine=S.companyComps.map(comp).filter(Boolean);
+  return shell('#c-dashboard',`
+  <div class="ph"><div><div class="eyebrow">Обзор</div><h1>Добрый день, Ольга</h1></div><a class="btn btn-primary" href="#c-new">${ic('plus',18)}Новый кейс</a></div>
+  <div class="kpis">
+    <div class="card kpi"><span class="muted">Команд в кейсах</span><b>${mine.reduce((a,c)=>a+c.teams,0)}</b><small>+6 за неделю</small></div>
+    <div class="card kpi"><span class="muted">Участников</span><b>${mine.reduce((a,c)=>a+c.teams,0)*3+4}</b><small>из 11 вузов</small></div>
+    <div class="card kpi"><span class="muted">В шорт-листе</span><b>${S.shortlist.size}</b><small>${S.invited.size} приглашено</small></div>
+    <div class="card kpi"><span class="muted">Цена кандидата</span><b>≈62 тыс. ₽</b><small>vs ≈100 тыс. ₽ обычно</small></div>
+  </div>
+  <div style="display:grid;grid-template-columns:1.4fr 1fr;gap:18px;align-items:start">
+    <div class="card" style="padding:8px 0"><div style="padding:16px 20px 6px"><b style="font-size:17px">Ваши соревнования</b></div><table class="table"><thead><tr><th>Кейс</th><th>Статус</th><th>Команд</th><th>Дедлайн</th><th></th></tr></thead><tbody>
+      ${mine.map(c=>`<tr><td><b>${esc(c.title)}</b><div class="muted" style="font-size:13px">${c.kind} · ${c.area}</div></td><td>${statusChip(c.status)}</td><td>${c.teams}</td><td>${c.deadline}</td><td><a class="btn btn-ghost btn-sm" href="${c.status==='draft'?'#c-new':'#c-review'}">Открыть</a></td></tr>`).join('')}
+      <tr><td><b>Договорные споры в ритейле</b><div class="muted" style="font-size:13px">Кейс-чемпионат · Гражданское право</div></td><td><span class="chip chip-done">Завершён</span></td><td>24</td><td>сентябрь</td><td><a class="btn btn-ghost btn-sm" href="#c-talent">Кандидаты</a></td></tr>
+    </tbody></table></div>
+    <div class="card" style="padding:24px"><b style="font-size:17px;display:block;margin-bottom:16px">Воронка текущего кейса</b>
+      ${[['Просмотры кейса',640],['Регистрации',72],['Сдали решение',48],['Финалисты',16],['Стажировки',4]].map((f,i,a)=>`<div style="margin-bottom:12px"><div style="display:flex;justify-content:space-between;font-size:14px;margin-bottom:5px"><span>${f[0]}</span><b>${f[1]}</b></div><div class="bar" style="height:10px"><i style="width:${Math.max(4,f[1]/a[0][1]*100)}%;background:${i===4?'var(--gold)':'var(--accent)'}"></i></div></div>`).join('')}
+    </div>
+  </div>`);
+}
+function cNew(){
+  const d=S.draft; const sum=d.criteria.reduce((a,c)=>a+Number(c[1]),0);
+  const steps=['Задача','Критерии','Условия','Публикация'];
+  let body='';
+  if(d.step===1) body=`
+    <div class="field"><label for="t">Название кейса</label><input class="input" id="t" data-d="title" value="${esc(d.title)}" placeholder="Например: Структурирование сделки по покупке бизнеса"></div>
+    <div class="grid2"><div class="field"><label>Область права</label><select class="input" data-d="area">${['Корпоративное право','Финансовое право','Конкурентное право','Защита данных','Гражданское право','Налоговое право'].map(a=>`<option ${a===d.area?'selected':''}>${a}</option>`).join('')}</select></div>
+    <div class="field"><label>Формат</label><select class="input" data-d="kind">${['Хакатон','Кейс-чемпионат','Мут-корт'].map(a=>`<option ${a===d.kind?'selected':''}>${a}</option>`).join('')}</select></div></div>
+    <div class="field"><label for="ds">Фабула</label><textarea class="input" id="ds" data-d="desc" placeholder="Опишите ситуацию клиента и что должны сделать участники">${esc(d.desc)}</textarea></div>
+    <div><b style="font-size:13px;color:var(--ink2)">Шаблоны</b><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">${['Due diligence','Претензия и иск','Позиция в ФАС','Выпуск ЦФА','Аудит 152-ФЗ'].map(t=>`<button class="tab" data-tpl="${t}">${t}</button>`).join('')}</div></div>`;
+  if(d.step===2) body=`
+    <span class="muted">Сумма весов должна быть 100%. По этим критериям эксперты ставят оценки, а платформа считает рейтинг.</span>
+    ${d.criteria.map((c,i)=>`<div style="display:grid;grid-template-columns:1fr 200px 60px;gap:14px;align-items:center"><input class="input" data-crit-name="${i}" value="${esc(c[0])}"><input type="range" class="range" min="0" max="100" step="5" data-crit="${i}" value="${c[1]}"><b style="text-align:right">${c[1]}%</b></div>`).join('')}
+    <button class="btn btn-ghost btn-sm" id="addCrit" style="align-self:flex-start">${ic('plus',16)}Добавить критерий</button>
+    <div class="sum" style="background:${sum===100?'var(--green-soft)':'var(--red-soft)'};color:${sum===100?'var(--green)':'var(--red)'}"><span>Итого</span><span>${sum}%${sum===100?' — готово':' — нужно 100%'}</span></div>`;
+  if(d.step===3) body=`
+    <div class="grid2"><div class="field"><label>Длительность, недель</label><input class="input" type="number" min="1" max="6" data-d="weeks" value="${d.weeks}"></div><div class="field"><label>Мест на стажировку</label><input class="input" type="number" min="1" max="10" data-d="places" value="${d.places}"></div></div>
+    <label class="check"><input type="checkbox" checked>Открыть доступ к профилям всех участников после финала</label>
+    <label class="check"><input type="checkbox" checked>Запросить у участников согласие на передачу данных компании (152-ФЗ)</label>
+    <label class="check"><input type="checkbox">Пригласить практикующих юристов платформы в жюри</label>`;
+  if(d.step===4) body=`
+    <div class="card" style="padding:22px;background:var(--bg)"><div style="display:flex;gap:8px;margin-bottom:10px"><span class="chip chip-open">Приём заявок</span><span class="chip chip-done">${d.kind}</span></div><h3 style="font-size:20px;margin-bottom:6px">${esc(d.title||'Без названия')}</h3><div class="muted" style="font-size:14px;margin-bottom:12px">${esc(d.desc||'Фабула не заполнена')}</div><div class="meta"><span>${ic('scale',15)}${d.area}</span><span>${ic('clock',15)}${d.weeks} нед.</span><span>${ic('award',15)}${d.places} мест на стажировку</span></div></div>
+    <div class="sum" style="background:var(--accent-soft);color:var(--accent)"><span>Хакатон под ключ</span><span>250 000 ₽</span></div>`;
+  return shell('#c-new',`
+  <div class="ph"><div><div class="eyebrow">Конструктор кейсов</div><h1>Новое соревнование</h1></div></div>
+  <div class="wizard">${steps.map((s,i)=>`<div class="${i+1===d.step?'on':i+1<d.step?'ok':''}"><b>${i+1<d.step?'✓':i+1}</b>${s}</div>`).join('')}</div>
+  <div style="display:grid;grid-template-columns:1fr 320px;gap:20px;align-items:start">
+    <div class="card" style="padding:28px;display:flex;flex-direction:column;gap:18px">${body}
+      <div style="display:flex;justify-content:space-between;margin-top:6px;padding-top:18px;border-top:1px solid var(--line)"><button class="btn btn-ghost" id="prev" ${d.step===1?'disabled':''}>Назад</button><button class="btn btn-primary" id="next" ${d.step===2&&sum!==100?'disabled':''}>${d.step===4?'Опубликовать кейс':'Далее'}</button></div>
+    </div>
+    <div class="card" style="padding:22px;display:flex;flex-direction:column;gap:12px"><b>Что получит компания</b>${['Кейс готовим вместе с методистом платформы','Регистрация и сопровождение команд','Рубрики и рейтинг для жюри','3–5 проверенных стажёров','Профили всех участников'].map(t=>`<div style="display:flex;gap:10px;font-size:14px">${ic('check',18,'#0F7B6C',2.4)}${t}</div>`).join('')}</div>
+  </div>`);
+}
+function cReview(){
+  const c=comp('ma'); const cr=c.criteria;
+  const ranked=S.solutions.map((s,i)=>({...s,i,t:total(s.scores,cr)})).sort((a,b)=>b.t-a.t);
+  const cur=S.solutions[S.reviewIdx];
+  const done=S.solutions.filter(s=>s.scores.every(v=>v>0)).length;
+  return shell('#c-review',`
+  <div class="ph"><div><div class="eyebrow">Система оценки</div><h1>${esc(c.title)}</h1></div><span class="muted">Оценено ${done} из ${S.solutions.length} решений</span></div>
+  <div style="display:grid;grid-template-columns:1fr 400px;gap:20px;align-items:start">
+    <div class="card" style="padding:26px;display:flex;flex-direction:column;gap:18px">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><div><b style="font-size:19px">${esc(cur.team)}</b><div class="muted" style="font-size:14px">${esc(cur.uni)}</div></div><span class="chip chip-done">${ic('file',14)}${esc(cur.file)}</span></div>
+      <div style="height:180px;border-radius:12px;background:repeating-linear-gradient(180deg,#F4F5F9 0 14px,#fff 14px 28px);border:1px solid var(--line);padding:18px;font-size:13px;color:var(--muted);overflow:hidden">
+        <b style="color:var(--ink);display:block;margin-bottom:6px">Меморандум по итогам due diligence</b>1. Выявлены риски: залог долей в пользу банка, отсутствие одобрения крупной сделки за 2024 г., спор с арендодателем.<br>2. Предлагаем: заверения об обстоятельствах (ст. 431.2 ГК РФ), эскроу на 10% цены, опцион на выкуп оставшихся 25%…
+      </div>
+      ${cr.map((k,ki)=>`<div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><div><b style="font-size:15px">${k[0]}</b><div class="muted" style="font-size:13px">вес ${k[1]}%</div></div><div class="score">${[1,2,3,4,5].map(v=>`<button class="${cur.scores[ki]===v?'on':''}" data-score="${ki}:${v}" aria-label="${v} баллов">${v}</button>`).join('')}</div></div>`).join('')}
+      <div class="field"><label for="cm">Комментарий для команды</label><textarea class="input" id="cm" placeholder="Что получилось, что доработать"></textarea></div>
+      <div style="display:flex;justify-content:space-between;align-items:center"><span class="sum" style="background:var(--accent-soft);color:var(--accent);padding:10px 16px">Итог: ${total(cur.scores,cr)} / 100</span><div style="display:flex;gap:10px"><button class="btn btn-ghost" id="prevSol">Назад</button><button class="btn btn-primary" id="nextSol">Сохранить и далее</button></div></div>
+    </div>
+    <div class="card" style="padding:8px 0"><div style="padding:16px 20px 6px;display:flex;justify-content:space-between"><b style="font-size:17px">Рейтинг команд</b><span class="muted" style="font-size:13px">обновляется сразу</span></div>
+      <table class="table"><tbody>${ranked.map((r,p)=>`<tr class="${r.i===S.reviewIdx?'sel':''}" style="cursor:pointer" data-pick="${r.i}"><td style="width:36px"><b style="font-family:var(--head);color:${p<3&&r.t>0?'#B07A10':'var(--muted)'}">${p+1}</b></td><td><b>${esc(r.team)}</b><div class="muted" style="font-size:12px">${esc(r.uni)}</div></td><td style="text-align:right"><b>${r.t||'—'}</b></td></tr>`).join('')}</tbody></table>
+      <div style="padding:14px 20px"><button class="btn btn-gold" style="width:100%" id="finalists" ${done<S.solutions.length?'disabled':''}>Объявить финалистов</button></div>
+    </div>
+  </div>`);
+}
+function cTalent(){
+  const f=S.filter;
+  const skills=['all','Корпоративное','Финансовое право','Конкурентное право','Договоры','Защита данных'];
+  const list=S.candidates.filter(c=>c.score>=f.min && (f.skill==='all'||c.skills.includes(f.skill)) && (!f.wins||c.wins>0));
+  return shell('#c-talent',`
+  <div class="ph"><div><div class="eyebrow">Подбор кандидатов</div><h1>База профилей участников</h1></div><span class="chip chip-green">Подписка активна · 20 тыс. ₽/мес</span></div>
+  <div style="display:grid;grid-template-columns:280px 1fr;gap:20px">
+    <div class="card filters">
+      <div class="field"><label>Область права</label><select class="input" id="fSkill">${skills.map(s=>`<option value="${s}" ${f.skill===s?'selected':''}>${s==='all'?'Все области':s}</option>`).join('')}</select></div>
+      <div class="field"><label>Минимальный рейтинг: <b id="minV">${f.min}</b></label><input type="range" class="range" min="60" max="95" step="1" id="fMin" value="${f.min}"></div>
+      <label class="check"><input type="checkbox" id="fWins" ${f.wins?'checked':''}>Только призёры</label>
+      <div style="padding:14px;border-radius:12px;background:var(--bg);font-size:13px" class="muted">${ic('shield',16,'#0F7B6C')} Профили показываются только с согласия студента на передачу данных</div>
+    </div>
+    <div class="card" style="padding:0">
+      <div style="padding:16px 20px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between"><b>${list.length} кандидатов</b><span class="muted" style="font-size:14px">В шорт-листе: ${S.shortlist.size}</span></div>
+      ${list.length?list.map((c,i)=>`<div class="cand">
+        <span class="ava" style="background:${['#2742E6','#0F7B6C','#7A2E8E','#B4441E','#33405A'][i%5]}">${c.n.split(' ').map(w=>w[0]).join('')}</span>
+        <div><b>${c.n}</b><div class="muted" style="font-size:13px">${c.uni}</div></div>
+        <div>${c.skills.map(s=>`<span class="tag">${s}</span>`).join('')}</div>
+        <div><b style="font-family:var(--head);font-size:20px">${c.score}</b><div class="muted" style="font-size:12px">${c.comps} кейса · ${c.wins} побед</div></div>
+        <div style="display:flex;flex-direction:column;gap:6px">${S.invited.has(c.n)?'<span class="chip chip-green" style="justify-content:center">Приглашён</span>':`<button class="btn btn-primary btn-sm" data-inv="${c.n}">Пригласить</button>`}<button class="btn btn-ghost btn-sm" data-sl="${c.n}">${S.shortlist.has(c.n)?'★ В шорт-листе':'☆ В шорт-лист'}</button></div>
+      </div>`).join(''):'<div class="empty">Никого не нашли. Ослабьте фильтры.</div>'}
+    </div>
+  </div>`);
+}
+
+/* ---------- router ---------- */
+function parse(){const h=location.hash.replace(/^#/,'');const q={};let p='/';
+  if(h.startsWith('login')){p='/login';const r=h.split('-')[1];if(r)q.role=r;}
+  else if(h.startsWith('case-')){p='/s/case/'+h.slice(5);}
+  else if(/^[sc]-/.test(h)){p='/'+h[0]+'/'+h.slice(2);}
+  return {p,q};}
+function render(){
+  const {p,q}=parse(); let html;
+  if(p.startsWith('/s/')) S.role='student';
+  if(p.startsWith('/c/')) S.role='company';
+  if(p==='/'||p==='') html=landing();
+  else if(p==='/login') html=login(q);
+  else if(p==='/s/catalog') html=sCatalog();
+  else if(p.startsWith('/s/case/')) html=sCase(p.split('/')[3]);
+  else if(p==='/s/team') html=sTeam();
+  else if(p==='/s/profile') html=sProfile();
+  else if(p==='/c/dashboard') html=cDash();
+  else if(p==='/c/new') html=cNew();
+  else if(p==='/c/review') html=cReview();
+  else if(p==='/c/talent') html=cTalent();
+  else html=landing();
+  $('#root').innerHTML=html; bind();
+}
+window.addEventListener('hashchange',()=>{render();if(!/#(how|pricing|pilot)$/.test(location.hash))window.scrollTo(0,0)});
+
+/* ---------- events ---------- */
+function bind(){
+  const on=(sel,ev,fn)=>document.querySelectorAll(sel).forEach(el=>el.addEventListener(ev,fn));
+  on('[data-scroll]','click',e=>{e.preventDefault();document.querySelector(e.currentTarget.getAttribute('href')).scrollIntoView({behavior:'smooth'})});
+  on('[data-pilot]','click',e=>{e.preventDefault();$('#pilot').scrollIntoView({behavior:'smooth'})});
+  const pf=$('#pilotForm'); if(pf) pf.addEventListener('submit',e=>{e.preventDefault();toast('Заявка отправлена. Свяжемся в течение дня');pf.reset();});
+  on('[data-role]','click',e=>{go('#login-'+e.currentTarget.dataset.role)});
+  const dl=$('#doLogin'); if(dl){const f=()=>{go(S.pendingRole==='company'?'#c-dashboard':'#s-catalog')};dl.onclick=f;$('#doLeader').onclick=f;}
+  const sw=$('#swRole'); if(sw) sw.onclick=()=>go(S.role==='student'?'#c-dashboard':'#s-catalog');
+  const bell=$('#bell'); if(bell) bell.onclick=()=>toast(S.role==='student'?'Новое: эксперт ответил на вопрос по фабуле':'Новое: 3 команды загрузили решения');
+  on('[data-tab]','click',e=>{S.catTab=e.currentTarget.dataset.tab;render()});
+  on('[data-open]','click',e=>go('#case-'+e.currentTarget.dataset.open));
+  on('[data-open]','keydown',e=>{if(e.key==='Enter')go('#case-'+e.currentTarget.dataset.open)});
+  on('[data-register]','click',e=>{const id=e.currentTarget.dataset.register;modalRegister(id)});
+  const fi=$('#fileIn'); if(fi) fi.onchange=()=>{if(fi.files[0]){S.my.file=fi.files[0].name;S.my.uploaded=true;toast('Решение загружено');render();}};
+  const dr=document.querySelector('.drop'); if(dr){dr.addEventListener('dragover',e=>{e.preventDefault()});dr.addEventListener('drop',e=>{e.preventDefault();const f=e.dataTransfer.files[0];S.my.file=f?f.name:'Решение_LexMachina.pdf';S.my.uploaded=true;toast('Решение загружено');render();});}
+  const ru=$('#reup'); if(ru) ru.onclick=()=>{S.my.uploaded=false;render()};
+  const inv=$('#invite'); if(inv) inv.onclick=()=>{S.my.members.push(['Сергей Лебедев','участник']);toast('Ссылка скопирована, Сергей принял приглашение');render()};
+  const rm=$('#remind'); if(rm) rm.onclick=()=>toast('Напомним в Telegram за час до начала');
+  const sh=$('#share'); if(sh) sh.onclick=()=>toast('Профиль видят только компании, где вы участвовали');
+  // constructor
+  on('[data-d]','input',e=>{S.draft[e.target.dataset.d]=e.target.value});
+  on('[data-tpl]','click',e=>{const t=e.currentTarget.dataset.tpl;const map={'Due diligence':['Due diligence производственной компании','Корпоративное право','Проведите правовой аудит целевой компании и подготовьте меморандум о рисках сделки.'],'Претензия и иск':['Взыскание долга по договору поставки','Гражданское право','Подготовьте претензию и исковое заявление, оцените перспективы спора.'],'Позиция в ФАС':['Жалоба в ФАС на маркетплейс','Конкурентное право','Подготовьте заявление о нарушении ст. 10 Закона о защите конкуренции.'],'Выпуск ЦФА':['Выпуск ЦФА для финансирования проекта','Финансовое право','Подготовьте решение о выпуске ЦФА и чек-лист соответствия 259-ФЗ.'],'Аудит 152-ФЗ':['Аудит обработки ПДн в приложении','Защита данных','Найдите нарушения 152-ФЗ и подготовьте план их устранения.']}[t];S.draft.title=map[0];S.draft.area=map[1];S.draft.desc=map[2];render();toast('Шаблон «'+t+'» подставлен')});
+  on('[data-crit]','input',e=>{S.draft.criteria[+e.target.dataset.crit][1]=+e.target.value;render()});
+  on('[data-crit-name]','input',e=>{S.draft.criteria[+e.target.dataset.critName][0]=e.target.value});
+  const ac=$('#addCrit'); if(ac) ac.onclick=()=>{S.draft.criteria.push(['Новый критерий',0]);render()};
+  const pv=$('#prev'); if(pv) pv.onclick=()=>{S.draft.step--;render()};
+  const nx=$('#next'); if(nx) nx.onclick=()=>{
+    if(S.draft.step===1&&!S.draft.title.trim()){toast('Введите название или выберите шаблон');$('#t').focus();return;}
+    if(S.draft.step<4){S.draft.step++;render();return;}
+    const id='n'+Date.now(); S.comps.unshift({id,title:S.draft.title,org:'ЛексГрупп',orgc:'#2742E6',kind:S.draft.kind,area:S.draft.area,status:'open',weeks:+S.draft.weeks,teams:0,deadline:'через 2 недели',prize:`Стажировка для ${S.draft.places} финалистов`,desc:S.draft.desc||'Описание будет добавлено',materials:['Фабула кейса.pdf'],criteria:S.draft.criteria.map(c=>[c[0],c[1]])});
+    S.companyComps.unshift(id); S.draft={step:1,title:'',area:'Корпоративное право',kind:'Хакатон',weeks:3,places:3,desc:'',criteria:[['Правовой анализ',40],['Аргументация',30],['Практичность',30]]};
+    toast('Кейс опубликован и виден студентам'); go('#c-dashboard');
+  };
+  // review
+  on('[data-score]','click',e=>{const [k,v]=e.currentTarget.dataset.score.split(':').map(Number);S.solutions[S.reviewIdx].scores[k]=v;render()});
+  on('[data-pick]','click',e=>{S.reviewIdx=+e.currentTarget.dataset.pick;render()});
+  const ns=$('#nextSol'); if(ns) ns.onclick=()=>{const s=S.solutions[S.reviewIdx];if(s.scores.some(v=>v===0)){toast('Поставьте оценку по всем критериям');return;}toast('Оценка сохранена');S.reviewIdx=(S.reviewIdx+1)%S.solutions.length;render()};
+  const ps=$('#prevSol'); if(ps) ps.onclick=()=>{S.reviewIdx=(S.reviewIdx-1+S.solutions.length)%S.solutions.length;render()};
+  const fn=$('#finalists'); if(fn) fn.onclick=()=>{toast('Финалисты объявлены, команды получили уведомления')};
+  // talent
+  const fs=$('#fSkill'); if(fs) fs.onchange=()=>{S.filter.skill=fs.value;render()};
+  const fm=$('#fMin'); if(fm){fm.oninput=()=>{$('#minV').textContent=fm.value};fm.onchange=()=>{S.filter.min=+fm.value;render()};}
+  const fw=$('#fWins'); if(fw) fw.onchange=()=>{S.filter.wins=fw.checked;render()};
+  on('[data-sl]','click',e=>{const n=e.currentTarget.dataset.sl;S.shortlist.has(n)?S.shortlist.delete(n):S.shortlist.add(n);render()});
+  on('[data-inv]','click',e=>{const n=e.currentTarget.dataset.inv;S.invited.add(n);S.shortlist.add(n);toast('Приглашение на стажировку отправлено: '+n)});
+  on('[data-inv]','click',()=>render());
+}
+function modalRegister(id){
+  const c=comp(id);
+  const bg=document.createElement('div'); bg.className='modal-bg';
+  bg.innerHTML=`<div class="modal" role="dialog" aria-modal="true"><h2 style="font-size:22px">Регистрация команды</h2><span class="muted" style="font-size:14px">${esc(c.title)}</span>
+  <div class="field"><label for="tn">Название команды</label><input class="input" id="tn" value="Lex Machina"></div>
+  <div class="field"><label for="tm">Участники (email через запятую)</label><input class="input" id="tm" value="i.orlov@edu.fa.ru, m.kim@edu.fa.ru"></div>
+  <label class="check"><input type="checkbox" id="cons" checked>Согласие на обработку персональных данных и передачу профиля компании-организатору</label>
+  <div style="display:flex;gap:10px;justify-content:flex-end"><button class="btn btn-ghost" id="mc">Отмена</button><button class="btn btn-primary" id="mo">Зарегистрироваться</button></div></div>`;
+  document.body.appendChild(bg);
+  bg.querySelector('#mc').onclick=()=>bg.remove();
+  bg.addEventListener('click',e=>{if(e.target===bg)bg.remove()});
+  bg.querySelector('#mo').onclick=()=>{if(!bg.querySelector('#cons').checked){toast('Без согласия на обработку данных участие невозможно');return;}S.registered[id]=true;c.teams++;S.my.comp=id;S.my.team=bg.querySelector('#tn').value||'Команда';S.my.uploaded=false;bg.remove();toast('Команда зарегистрирована, материалы дела открыты');render();};
+}
+render();
+</script>
+</body>
+</html>
